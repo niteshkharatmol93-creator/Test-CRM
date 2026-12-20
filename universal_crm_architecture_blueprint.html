@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Universal CRM technical architecture blueprint">
+<title>Universal CRM — Technical Architecture Blueprint</title>
+<style>
+:root{--brand:#ff512a;--brand2:#ff8a50;--ink:#172033;--muted:#657087;--line:#e6e9ef;--surface:#fff;--soft:#f6f7fa;--nav:#151d2e;--green:#16865b;--shadow:0 12px 35px rgba(20,30,50,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f5f6f8;color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--nav);color:#d9deea;padding:26px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 26px;border-bottom:1px solid #30394b;margin-bottom:20px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:white;font-weight:900;font-size:20px}
+.brand strong{display:block;color:#fff;font-size:14px;letter-spacing:.04em}.brand small{color:#9da8bc;font-size:11px}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:.13em;color:#8490a7;padding:17px 11px 7px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;font-size:13px;color:#c5ccda;margin:2px 0;transition:.2s}
+.nav a:hover,.nav a.active{background:#293247;color:#fff}.nav a.active{box-shadow:inset 3px 0 var(--brand)}
+.nav .num{font-size:10px;color:#8290a8;width:18px}
+.main{min-width:0}.topbar{height:64px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 42px;position:sticky;top:0;z-index:5}
+.crumb{font-size:12px;color:var(--muted)}.top-right{font-size:12px;color:var(--muted);display:flex;gap:18px;align-items:center}.status{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:#20b77a}
+.content{max-width:1180px;margin:auto;padding:42px}
+.hero{background:linear-gradient(120deg,#17243b 0%,#263650 62%,#713b36 100%);color:white;border-radius:22px;padding:48px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:360px;height:360px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-80px;top:-150px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#ffb69f;font-weight:800}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.04em;margin:14px 0;max-width:700px}
+.hero p{color:#d5dbea;max-width:700px;margin:0;font-size:16px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.pill{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);padding:7px 11px;border-radius:30px;font-size:11px;color:#f3f5fa}
+.section{margin-top:42px;scroll-margin-top:90px}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.kicker{color:var(--brand);font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+h2{font-size:25px;line-height:1.2;letter-spacing:-.025em;margin:5px 0 0}h3{font-size:16px;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:760px;margin:8px 0 0}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 3px 14px rgba(20,30,50,.025)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.muted{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;background:#fff0eb;color:#c64020;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:800}
+.arch{display:grid;gap:10px}.arch-box{border:1px solid var(--line);border-radius:12px;padding:17px;text-align:center;background:white}.arch-box.dark{background:#1d2c43;color:white;border:0}.arch-box strong{display:block;font-size:14px}.arch-box span{font-size:11px;color:var(--muted)}.arch-box.dark span{color:#c3cede}
+.arch-arrow{text-align:center;color:#a2aaba;font-size:21px;line-height:1}
+.module-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.module{background:#f8f9fb;border:1px solid #eceef3;border-radius:9px;padding:11px;font-size:12px;font-weight:650}
+.table-wrap{overflow-x:auto;background:white;border:1px solid var(--line);border-radius:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:12px 15px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8f9fb;color:#4d586c;font-size:11px;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border-bottom:0}
+ul.clean{padding-left:18px;margin:8px 0 0}ul.clean li{margin:5px 0;color:#4f5b70}
+.entity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.entity{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff}.entity b{display:block;font-size:13px}.entity small{color:var(--muted);font-size:11px}
+.relationship{display:grid;grid-template-columns:1fr 1fr;gap:10px}.relationship div{padding:12px;border:1px solid var(--line);border-radius:9px;font-size:12px;background:#fff}
+.phase{position:relative;padding-left:28px}.phase:before{content:"";position:absolute;left:7px;top:5px;bottom:-20px;width:1px;background:#dfe3ea}.phase:last-child:before{display:none}.phase:after{content:"";position:absolute;left:1px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px #fff0eb}
+.phase-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;margin-bottom:16px}.phase-title{display:flex;justify-content:space-between;gap:12px;align-items:center}.phase-title strong{font-size:14px}.phase-title span{font-size:10px;color:var(--brand);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.code{background:#111827;color:#dce5f3;border-radius:12px;padding:20px;overflow:auto;font:12px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.check{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);padding:11px 13px;border-radius:9px;font-size:12px;color:#4f5b70}.check input{accent-color:var(--brand);margin-top:3px}
+.callout{border-left:3px solid var(--brand);background:#fff7f4;padding:16px 18px;border-radius:0 10px 10px 0;color:#694031;font-size:13px}
+.footer{margin:48px 0 10px;padding:22px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:11px}
+.mobile-toggle{display:none;border:0;background:transparent;font-size:20px}
+@media(max-width:1050px){.module-grid{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;left:-285px;width:270px;transition:.25s}.sidebar.open{left:0}.mobile-toggle{display:block}.topbar{padding:0 18px}.content{padding:24px 18px}.hero{padding:32px 25px}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.g2,.g3,.g4,.entity-grid,.relationship,.checklist{grid-template-columns:1fr}.module-grid{grid-template-columns:repeat(2,1fr)}.top-right .status{display:none}.section-head{display:block}.footer{display:block}.hero h1{font-size:34px}}
+@media print{.sidebar,.topbar,.mobile-toggle{display:none!important}.layout{display:block}.content{max-width:none;padding:0}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card,.phase-card{break-inside:avoid;box-shadow:none}body{background:white}.section{break-inside:auto}a{text-decoration:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">U</div><div><strong>UNIVERSAL CRM</strong><small>Technical blueprint</small></div></div>
+  <nav class="nav">
+    <div class="nav-label">OVERVIEW</div>
+    <a class="active" href="#overview"><span class="num">01</span> Project overview</a>
+    <a href="#architecture"><span class="num">02</span> System architecture</a>
+    <a href="#modules"><span class="num">03</span> Application modules</a>
+    <div class="nav-label">DESIGN</div>
+    <a href="#tenancy"><span class="num">04</span> Multi-tenant design</a>
+    <a href="#database"><span class="num">05</span> Database architecture</a>
+    <a href="#navigation"><span class="num">06</span> Application navigation</a>
+    <a href="#permissions"><span class="num">07</span> Roles & permissions</a>
+    <div class="nav-label">DELIVERY</div>
+    <a href="#roadmap"><span class="num">08</span> Development roadmap</a>
+    <a href="#structure"><span class="num">09</span> Project structure</a>
+    <a href="#decisions"><span class="num">10</span> Architecture decisions</a>
+    <a href="#quality"><span class="num">11</span> Completion checklist</a>
+  </nav>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:12px"><button class="mobile-toggle" id="toggle" aria-label="Toggle navigation">☰</button><span class="crumb">Workspace / <b>Architecture blueprint</b></span></div>
+  <div class="top-right"><span class="status"><i class="dot"></i> Blueprint draft</span><span>Version 1.0</span><button onclick="window.print()" style="border:1px solid #e2e5eb;background:#fff;border-radius:8px;padding:7px 11px;color:#30394b;cursor:pointer">Print / PDF</button></div>
+</header>
+<div class="content">
+<section class="hero" id="overview">
+  <div class="eyebrow">Product & engineering blueprint · 2026</div>
+  <h1>Universal CRM<br>Technical Architecture</h1>
+  <p>A scalable, modular business management platform for customer relationships, sales, operations, finance, marketing, support and workflow automation — designed for internal company use first and future SaaS growth.</p>
+  <div class="hero-meta"><span class="pill">Modular monolith</span><span class="pill">Multi-tenant ready</span><span class="pill">API-first</span><span class="pill">Responsive SaaS UI</span></div>
+</section>
+
+<section class="section">
+  <div class="grid g3">
+    <div class="card"><div class="kicker">Product scope</div><h2>22 domains</h2><p class="small muted">Unified CRM and business operations modules from the master specification.</p></div>
+    <div class="card"><div class="kicker">Architecture</div><h2>Modular monolith</h2><p class="small muted">Clear domain boundaries without early microservices complexity.</p></div>
+    <div class="card"><div class="kicker">Delivery approach</div><h2>7 phases</h2><p class="small muted">Incremental implementation with verification gates at every phase.</p></div>
+  </div>
+</section>
+
+<section class="section" id="architecture">
+  <div class="section-head"><div><div class="kicker">02 / System design</div><h2>High-level system architecture</h2><p class="lead">A web client communicates with a secured API layer. Domain modules share a well-defined application core and persist data through PostgreSQL, with Redis-backed background processing and object storage.</p></div></div>
+  <div class="card">
+    <div class="arch">
+      <div class="arch-box dark"><strong>CLIENT APPLICATION</strong><span>Next.js · React · TypeScript · Tailwind CSS · shadcn/ui</span></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><strong>API & REAL-TIME LAYER</strong><span>NestJS · REST API · WebSockets · validation · authentication · authorization · rate limiting</span></div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box"><strong>MODULAR BUSINESS APPLICATION</strong><span>Independent domain modules with shared infrastructure and explicit service boundaries</span><div class="module-grid" style="margin-top:14px">
+        <div class="module">Core CRM</div><div class="module">Sales</div><div class="module">Marketing</div><div class="module">Customer support</div><div class="module">Finance</div><div class="module">Projects</div><div class="module">HR & employees</div><div class="module">Automation</div><div class="module">Analytics</div><div class="module">AI assistant</div><div class="module">Documents</div><div class="module">SaaS administration</div>
+      </div></div>
+      <div class="arch-arrow">↓</div>
+      <div class="grid g4">
+        <div class="arch-box"><strong>PostgreSQL</strong><span>Prisma ORM</span></div><div class="arch-box"><strong>Redis</strong><span>Cache & queue broker</span></div><div class="arch-box"><strong>Object storage</strong><span>S3-compatible files</span></div><div class="arch-box"><strong>BullMQ</strong><span>Background jobs</span></div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-box dark"><strong>EXTERNAL INTEGRATIONS</strong><span>Gmail · Outlook · WhatsApp Business · SMS · payment gateways · Google Calendar · AI APIs</span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Frontend responsibilities</h3><ul class="clean"><li>Responsive screens and reusable UI components</li><li>Form state, client-side validation and user feedback</li><li>Role-aware navigation and action visibility</li><li>Accessible tables, filters, dashboards and Kanban boards</li></ul></div>
+    <div class="card"><h3>Backend responsibilities</h3><ul class="clean"><li>Business rules, authorization and tenant context</li><li>Data validation and transactional operations</li><li>API contracts, webhooks and real-time events</li><li>Audit logging, integrations and background jobs</li></ul></div>
+  </div>
+</section>
+
+<section class="section" id="modules">
+  <div class="section-head"><div><div class="kicker">03 / Product domains</div><h2>Application modules</h2><p class="lead">Each domain should own its business logic, services, database models, API endpoints, permissions and automated tests.</p></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Core CRM & sales</h3><p class="small muted">Manage the complete prospect-to-customer lifecycle.</p><ul class="clean"><li>Dashboard and analytics</li><li>Lead management and scoring</li><li>Contacts and company accounts</li><li>Deals, pipelines and forecasting</li><li>Tasks, activities, calls and meetings</li></ul></div>
+    <div class="card"><h3>Communication & marketing</h3><p class="small muted">Coordinate customer engagement across channels.</p><ul class="clean"><li>Email, Gmail and Outlook integration</li><li>WhatsApp Business and SMS integration</li><li>Campaigns, segmentation and lead forms</li><li>Templates, notifications and communication history</li><li>Campaign performance and attribution</li></ul></div>
+    <div class="card"><h3>Customer support</h3><p class="small muted">Manage service requests and customer experience.</p><ul class="clean"><li>Tickets, assignment and priorities</li><li>SLA rules and escalations</li><li>Customer support portal</li><li>Knowledge base, FAQs and live chat integration</li><li>Support performance reporting</li></ul></div>
+    <div class="card"><h3>Business & finance</h3><p class="small muted">Support commercial transactions and operational tracking.</p><ul class="clean"><li>Products, services and pricing</li><li>Quotations, proposals and orders</li><li>Invoices, GST configuration and payments</li><li>Expenses, approvals and financial reports</li><li>PDF generation and payment integrations</li></ul></div>
+    <div class="card"><h3>Projects, people & documents</h3><p class="small muted">Coordinate internal delivery and company resources.</p><ul class="clean"><li>Projects, milestones, tasks and progress</li><li>Employee profiles, departments and teams</li><li>Leave and attendance integrations</li><li>Secure document storage and version history</li><li>Access controls and employee activity records</li></ul></div>
+    <div class="card"><h3>Automation & intelligence</h3><p class="small muted">Reduce repetitive work and surface useful insights.</p><ul class="clean"><li>Visual triggers, conditions, actions and delays</li><li>Branching, approvals and execution history</li><li>Custom reports and exports</li><li>AI summaries, follow-up suggestions and drafts</li><li>Permission-aware natural-language reporting</li></ul></div>
+    <div class="card"><h3>Customization & global search</h3><p class="small muted">Adapt the platform to different industries.</p><ul class="clean"><li>Custom fields, layouts, modules and statuses</li><li>Custom pipelines, views and dashboards</li><li>Central search across permitted modules</li><li>Saved filters, tags and dropdown values</li></ul></div>
+    <div class="card"><h3>SaaS platform administration</h3><p class="small muted">Prepare for future commercial multi-company operation.</p><ul class="clean"><li>Company and user administration</li><li>Plans, trials, renewals and subscriptions</li><li>Feature entitlements, storage and usage limits</li><li>Platform audit logs, announcements and analytics</li></ul></div>
+  </div>
+</section>
+
+<section class="section" id="tenancy">
+  <div class="section-head"><div><div class="kicker">04 / Workspace isolation</div><h2>Multi-tenant architecture</h2><p class="lead">Start with one company's workspace, but establish tenant ownership and isolation in the data model from day one.</p></div></div>
+  <div class="card">
+    <div class="arch">
+      <div class="arch-box dark"><strong>PLATFORM / SUPER ADMIN</strong><span>Plans · tenants · platform configuration · subscription administration</span></div>
+      <div class="arch-arrow">↓</div>
+      <div class="grid g2">
+        <div class="arch-box"><strong>COMPANY A WORKSPACE</strong><span>Users · customers · deals · invoices · settings</span></div>
+        <div class="arch-box"><strong>COMPANY B WORKSPACE</strong><span>Independent users · records · configuration · settings</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Recommended isolation model</h3><ul class="clean"><li>Shared PostgreSQL database initially</li><li>Tenant-aware records with a required tenant ID</li><li>PostgreSQL Row-Level Security as defense in depth</li><li>Tenant context derived from authenticated membership</li><li>Tenant-aware unique constraints and indexes</li></ul></div>
+    <div class="card"><h3>Security rules</h3><ul class="clean"><li>Never trust a tenant ID supplied by the browser</li><li>Enforce tenant scope in backend queries</li><li>Check ownership for files, jobs and exports</li><li>Apply isolation to search, reports and APIs</li><li>Run automated cross-tenant access tests</li></ul></div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Important:</b> Tenant isolation is a security boundary, not just a filtering convention. Every tenant-owned read and write path — including background workers, exports, webhooks and file downloads — must enforce it.</div>
+</section>
+
+<section class="section" id="database">
+  <div class="section-head"><div><div class="kicker">05 / Data architecture</div><h2>Database design</h2><p class="lead">Use a normalized relational model with explicit foreign keys, tenant-aware constraints, migrations and indexes.</p></div></div>
+  <div class="card">
+    <h3>Core database entity groups</h3>
+    <div class="entity-grid">
+      <div class="entity"><b>Tenant & SaaS</b><small>tenants, tenant_settings, plans, subscriptions, usage_records</small></div>
+      <div class="entity"><b>Identity & access</b><small>users, sessions, roles, permissions, role_permissions, user_roles</small></div>
+      <div class="entity"><b>Organization</b><small>employees, departments, teams, memberships</small></div>
+      <div class="entity"><b>CRM</b><small>leads, contacts, companies, contact_companies</small></div>
+      <div class="entity"><b>Sales</b><small>deals, pipelines, pipeline_stages, deal_products</small></div>
+      <div class="entity"><b>Activities</b><small>tasks, activities, meetings, reminders</small></div>
+      <div class="entity"><b>Catalog</b><small>products, services, categories, price_lists</small></div>
+      <div class="entity"><b>Transactions</b><small>quotations, orders, invoices, payments, expenses</small></div>
+      <div class="entity"><b>Support & marketing</b><small>tickets, comments, SLAs, campaigns, forms</small></div>
+      <div class="entity"><b>Projects & files</b><small>projects, milestones, project_tasks, documents, versions</small></div>
+      <div class="entity"><b>Automation</b><small>workflows, workflow_nodes, workflow_executions</small></div>
+      <div class="entity"><b>Configuration</b><small>custom_fields, custom_field_options, custom_field_values, layouts</small></div>
+      <div class="entity"><b>Security & audit</b><small>audit_logs, login_history, API_keys</small></div>
+      <div class="entity"><b>Integrations</b><small>integrations, webhooks, integration_logs</small></div>
+      <div class="entity"><b>Communication</b><small>messages, templates, notifications, delivery_logs</small></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Core relationship model</h3>
+    <div class="relationship">
+      <div><b>Tenant → Users</b><br><span class="muted">One tenant has many users and memberships.</span></div>
+      <div><b>Tenant → Business records</b><br><span class="muted">Every tenant-owned record belongs to one tenant.</span></div>
+      <div><b>Company → Contacts</b><br><span class="muted">A company can have multiple associated contacts.</span></div>
+      <div><b>Lead → Conversion</b><br><span class="muted">A lead can convert into contact, company and deal records.</span></div>
+      <div><b>Pipeline → Stages → Deals</b><br><span class="muted">Deals move through configurable sales stages.</span></div>
+      <div><b>Deal → Products</b><br><span class="muted">A deal can contain multiple products or services.</span></div>
+      <div><b>Customer → Quotations / Invoices</b><br><span class="muted">A customer can have multiple commercial records.</span></div>
+      <div><b>Invoice → Payments</b><br><span class="muted">An invoice can receive multiple partial payments.</span></div>
+      <div><b>Customer → Tickets</b><br><span class="muted">A customer can have multiple support tickets.</span></div>
+      <div><b>Project → Milestones → Tasks</b><br><span class="muted">Projects organize delivery into trackable work.</span></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Common record conventions</h3><ul class="clean"><li><code>id</code> — UUID primary key</li><li><code>tenant_id</code> — workspace ownership</li><li><code>created_at</code>, <code>updated_at</code> — timestamps</li><li><code>created_by</code> — creator reference</li><li><code>deleted_at</code> — optional soft deletion</li></ul></div>
+    <div class="card"><h3>Data integrity rules</h3><ul class="clean"><li>Use foreign keys and database constraints</li><li>Index tenant and frequently queried columns</li><li>Use tenant-aware unique constraints</li><li>Use decimal types for monetary amounts</li><li>Store timestamps in UTC</li><li>Use transactions for financial operations</li></ul></div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Custom fields:</b> Use metadata tables such as <code>custom_fields</code>, <code>custom_field_options</code>, <code>custom_field_values</code> and <code>custom_layouts</code>. Support text, number, currency, date, dropdown, multi-select, checkbox, URL and relationship field types.</div>
+  <p class="small muted" style="margin-top:12px">This is the logical data model. Full table-by-table definitions, Prisma models, indexes, delete policies and an implementation-level ERD are a subsequent detailed design deliverable.</p>
+</section>
+
+<section class="section" id="navigation">
+  <div class="section-head"><div><div class="kicker">06 / User experience</div><h2>Application navigation</h2><p class="lead">A predictable sidebar groups work by business purpose. The top bar provides global search, quick actions and personal utilities.</p></div></div>
+  <div class="card">
+    <div class="grid g2">
+      <div><h3>Customer management</h3><ul class="clean"><li>Dashboard</li><li>Leads</li><li>Contacts</li><li>Companies</li><li>Deals & pipelines</li></ul></div>
+      <div><h3>Sales & productivity</h3><ul class="clean"><li>Products & services</li><li>Quotations</li><li>Orders</li><li>Tasks & activities</li><li>Calendar & meetings</li></ul></div>
+      <div><h3>Business operations</h3><ul class="clean"><li>Invoices & payments</li><li>Expenses</li><li>Projects</li><li>Employees & HR</li><li>Documents</li></ul></div>
+      <div><h3>Engagement & intelligence</h3><ul class="clean"><li>Marketing</li><li>Customer support</li><li>Workflow automation</li><li>Reports & analytics</li><li>AI assistant</li></ul></div>
+      <div><h3>Administration</h3><ul class="clean"><li>Settings & customization</li><li>Roles & permissions</li><li>Integrations</li><li>Subscription & billing</li></ul></div>
+      <div><h3>Top navigation utilities</h3><ul class="clean"><li>Global search</li><li>Quick-create menu</li><li>Notifications and reminders</li><li>Help center</li><li>Workspace switcher and profile</li></ul></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:14px">The Super Admin console should be a separate platform-level area. It should not be mixed into normal employee navigation or company-level permissions.</div>
+</section>
+
+<section class="section" id="permissions">
+  <div class="section-head"><div><div class="kicker">07 / Access control</div><h2>Roles & permissions</h2><p class="lead">Implement granular role-based access control with module, action, record and field-level authorization.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Role</th><th>Primary responsibility</th></tr></thead><tbody>
+    <tr><td>Super Admin</td><td>Overall platform and tenant administration</td></tr><tr><td>Company Admin</td><td>Full administration of a company workspace</td></tr><tr><td>Manager</td><td>Department or business management</td></tr><tr><td>Team Leader</td><td>Team-level work and performance oversight</td></tr><tr><td>Sales Executive</td><td>Leads, contacts, follow-ups and deals</td></tr><tr><td>Marketing Executive</td><td>Campaigns, segmentation and lead generation</td></tr><tr><td>Support Agent</td><td>Customer tickets and support workflows</td></tr><tr><td>Accountant</td><td>Invoices, payments and expenses</td></tr><tr><td>HR Manager</td><td>Employee and HR records</td></tr><tr><td>Custom Role</td><td>Administrator-configured permission set</td></tr>
+  </tbody></table></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Permission dimensions</h3><ul class="clean"><li>Module access: which modules are visible</li><li>Action access: create, read, update, delete, export</li><li>Record scope: own, team or permitted workspace records</li><li>Field access: hide or restrict sensitive fields</li></ul></div>
+    <div class="card"><h3>Enforcement principles</h3><ul class="clean"><li>Enforce authorization on the server</li><li>Do not rely on hidden UI controls as security</li><li>Check permissions on API and background jobs</li><li>Audit sensitive administrative operations</li></ul></div>
+  </div>
+</section>
+
+<section class="section" id="roadmap">
+  <div class="section-head"><div><div class="kicker">08 / Implementation plan</div><h2>Seven-phase development roadmap</h2><p class="lead">Build in vertical slices. Each phase has a concrete completion gate; do not mark unfinished or mocked functionality as complete.</p></div></div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 1 — Foundation</strong><span>First priority</span></div><ul class="clean"><li>Repository and project setup</li><li>Database architecture and migrations</li><li>Authentication, tenant management and RBAC</li><li>Navigation, design system and reusable UI</li></ul><p class="small muted"><b>Exit criteria:</b> Secure login, workspace setup, user management and tenant isolation are working and tested.</p></div>
+  </div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 2 — Core CRM</strong><span>Customer lifecycle</span></div><ul class="clean"><li>Dashboard, leads, contacts and companies</li><li>Deals, pipelines and sales activities</li><li>Tasks, follow-ups and calendar</li></ul><p class="small muted"><b>Exit criteria:</b> Users can manage prospects, customers and opportunities end to end.</p></div>
+  </div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 3 — Business management</strong><span>Transactions & delivery</span></div><ul class="clean"><li>Products, services, quotations and orders</li><li>Invoices, payments and expenses</li><li>Projects and document management</li></ul><p class="small muted"><b>Exit criteria:</b> Core commercial transactions and operational records work reliably.</p></div>
+  </div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 4 — Communication & automation</strong><span>Connected workflows</span></div><ul class="clean"><li>Email, WhatsApp and notifications</li><li>Workflow builder and execution engine</li><li>Marketing campaigns and customer support</li></ul><p class="small muted"><b>Exit criteria:</b> Configured integrations and workflows execute with logs, retries and error handling.</p></div>
+  </div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 5 — Advanced features</strong><span>Intelligence & extensibility</span></div><ul class="clean"><li>AI assistant and natural-language reporting</li><li>Custom modules and custom reports</li><li>Advanced analytics, APIs and webhooks</li></ul><p class="small muted"><b>Exit criteria:</b> Advanced functionality respects user permissions and tenant boundaries.</p></div>
+  </div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 6 — SaaS management</strong><span>Commercial readiness</span></div><ul class="clean"><li>Plans, subscriptions and billing</li><li>Feature entitlements and usage restrictions</li><li>Super Admin, onboarding and platform analytics</li></ul><p class="small muted"><b>Exit criteria:</b> Multiple companies can independently use and administer their workspaces.</p></div>
+  </div>
+  <div class="phase">
+    <div class="phase-card"><div class="phase-title"><strong>Phase 7 — Production readiness</strong><span>Release gate</span></div><ul class="clean"><li>Security and performance review</li><li>Automated tests, backup and restore</li><li>Monitoring, deployment and documentation</li></ul><p class="small muted"><b>Exit criteria:</b> Release candidate passes functional, security, recovery and operational checks.</p></div>
+  </div>
+</section>
+
+<section class="section" id="structure">
+  <div class="section-head"><div><div class="kicker">09 / Repository design</div><h2>Recommended project structure</h2><p class="lead">A monorepo keeps shared types, validation and UI components consistent while allowing the web app, API and worker to deploy independently.</p></div></div>
+  <div class="code">universal-crm/
+├── apps/
+│   ├── web/                 # Next.js frontend
+│   ├── api/                 # NestJS backend
+│   └── worker/              # Background job processing
+├── packages/
+│   ├── ui/                  # Shared UI components
+│   ├── types/               # Shared TypeScript types
+│   ├── config/              # Shared configurations
+│   └── validation/          # Shared validation schemas
+├── infrastructure/
+│   ├── docker/
+│   ├── deployment/
+│   └── monitoring/
+├── docs/
+│   ├── architecture/
+│   ├── database/
+│   ├── api/
+│   └── user-guide/
+├── docker-compose.yml
+├── package.json
+└── README.md</div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Backend module pattern</h3><p class="small muted">Each domain should contain its own controllers, services, repositories, DTOs, policies and tests. Shared infrastructure should not become a dumping ground for business logic.</p></div>
+    <div class="card"><h3>Frontend module pattern</h3><p class="small muted">Organize screens by domain. Reuse design-system components, table patterns, form controls, filters, dialogs and permission-aware actions.</p></div>
+  </div>
+</section>
+
+<section class="section" id="decisions">
+  <div class="section-head"><div><div class="kicker">10 / Technical standards</div><h2>Recommended architecture decisions</h2></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Area</th><th>Decision</th><th>Reason</th></tr></thead><tbody>
+    <tr><td>Architecture</td><td>Modular monolith</td><td>Simple initial operations with clear domain boundaries.</td></tr>
+    <tr><td>Frontend</td><td>Next.js, React, TypeScript</td><td>Structured, responsive application development.</td></tr>
+    <tr><td>Backend</td><td>NestJS, REST, WebSockets</td><td>Organized server-side modules and real-time capabilities.</td></tr>
+    <tr><td>Database</td><td>PostgreSQL + Prisma</td><td>Relational integrity, migrations and typed data access.</td></tr>
+    <tr><td>Tenant model</td><td>Shared database with tenant isolation</td><td>Practical starting point for SaaS architecture.</td></tr>
+    <tr><td>Authorization</td><td>Granular RBAC</td><td>Module, action, record and field-level access.</td></tr>
+    <tr><td>Jobs & cache</td><td>Redis + BullMQ</td><td>Asynchronous tasks, retries and scheduled work.</td></tr>
+    <tr><td>File storage</td><td>S3-compatible object storage</td><td>Scalable storage with controlled access.</td></tr>
+    <tr><td>Customization</td><td>Metadata-driven fields and layouts</td><td>Adaptability across industries.</td></tr>
+    <tr><td>Localization</td><td>Multi-currency and configurable tax</td><td>Support different business and regional requirements.</td></tr>
+    <tr><td>Deployment</td><td>Docker + cloud/VPS</td><td>Repeatable environments and deployment.</td></tr>
+    <tr><td>Testing</td><td>Unit, integration and E2E</td><td>Verify domain logic, APIs and user journeys.</td></tr>
+  </tbody></table></div>
+  <div class="callout" style="margin-top:14px"><b>Decision record:</b> These are recommended defaults, not irreversible choices. Record the rationale, alternatives, trade-offs and date for significant decisions before implementation.</div>
+</section>
+
+<section class="section" id="quality">
+  <div class="section-head"><div><div class="kicker">11 / Quality gates</div><h2>Development completion checklist</h2><p class="lead">Use this checklist at every phase review. Tick items as they are verified, not merely started.</p></div></div>
+  <div class="card">
+    <div class="checklist">
+      <label class="check"><input type="checkbox"> Database migrations execute successfully</label>
+      <label class="check"><input type="checkbox"> Required screens and states are implemented</label>
+      <label class="check"><input type="checkbox"> Forms persist real database records</label>
+      <label class="check"><input type="checkbox"> Create, edit and delete operations work</label>
+      <label class="check"><input type="checkbox"> Search, filters, sorting and pagination work</label>
+      <label class="check"><input type="checkbox"> Role permissions are enforced server-side</label>
+      <label class="check"><input type="checkbox"> Tenant isolation tests pass</label>
+      <label class="check"><input type="checkbox"> APIs are documented</label>
+      <label class="check"><input type="checkbox"> Errors are handled and logged</label>
+      <label class="check"><input type="checkbox"> Automated tests pass</label>
+      <label class="check"><input type="checkbox"> No placeholder feature is marked complete</label>
+      <label class="check"><input type="checkbox"> Backup and recovery are verified where applicable</label>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="card" style="background:#202d43;color:white;border:0;padding:27px">
+    <div class="eyebrow">Next design deliverable</div>
+    <h2 style="color:white;margin-top:8px">Implementation-level database specification</h2>
+    <p style="color:#d0d8e5;max-width:760px">The next technical document should define every table and field, PostgreSQL types, Prisma models, indexes, foreign keys, deletion behavior, tenant constraints and a complete entity relationship diagram. After that, define API contracts and begin Phase 1.</p>
+    <span class="pill">Database ERD</span> <span class="pill">Prisma schema</span> <span class="pill">API contracts</span>
+  </div>
+</section>
+<footer class="footer"><span>Universal CRM · Technical Architecture Blueprint · Version 1.0</span><span>Prepared from the supplied master specification</span></footer>
+</div>
+</main>
+</div>
+<script>
+const sidebar=document.getElementById('sidebar');
+document.getElementById('toggle').addEventListener('click',()=>sidebar.classList.toggle('open'));
+document.querySelectorAll('.nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.nav a').forEach(a=>a.classList.remove('active'));link.classList.add('active');sidebar.classList.remove('open')}));
+const sections=[...document.querySelectorAll('main section[id]')];
+const links=[...document.querySelectorAll('.nav a')];
+const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(link=>link.classList.toggle('active',link.getAttribute('href')==='#'+entry.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+sections.forEach(section=>observer.observe(section));
+</script>
+</body>
+</html>
